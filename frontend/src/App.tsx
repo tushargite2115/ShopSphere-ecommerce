@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'\nimport type { FormEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { ArrowRight, ArrowUpRight, Check, ChevronDown, Heart, Menu, Minus, Plus, Search, ShoppingBag, Sparkles, X } from 'lucide-react'
 import { getProducts, placeOrder } from './api'
 import type { CartLine, Product } from './types'
