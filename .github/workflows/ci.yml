@@ -64,3 +64,51 @@ jobs:
         run: docker build -t shopsphere-backend ./backend
       - name: Build frontend image
         run: docker build -t shopsphere-frontend ./frontend
+  
+  publish-ecr:
+    name: Publish Docker images to Amazon ECR
+    needs: [backend, frontend, docker-build]
+
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-1
+          role-session-name: ShopSphereGitHubActions
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            102397317746.dkr.ecr.ap-northeast-1.amazonaws.com/shopsphere-backend:${{ github.sha }}
+            102397317746.dkr.ecr.ap-northeast-1.amazonaws.com/shopsphere-backend:latest
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          tags: |
+            102397317746.dkr.ecr.ap-northeast-1.amazonaws.com/shopsphere-frontend:${{ github.sha }}
+            102397317746.dkr.ecr.ap-northeast-1.amazonaws.com/shopsphere-frontend:latest
+
